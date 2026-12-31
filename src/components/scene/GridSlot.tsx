@@ -35,7 +35,7 @@ export function GridSlot({ shelfId, position, worldPosition }: GridSlotProps) {
 
   const isHovered = hoveredSlot?.shelfId === shelfId && hoveredSlot?.position === position
 
-  const handleClick = (e: any) => {
+  const handleClick = (e: { stopPropagation(): void }) => {
     e.stopPropagation()
 
     const startPos = findPlacementPosition(shelfPlacements, shelf.slots, position, 1)

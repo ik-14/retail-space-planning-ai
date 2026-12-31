@@ -1,3 +1,4 @@
+import { verticalFov } from '../../logic/cameraFrame'
 import { useMemo } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { usePlanogramStore } from '../../store/planogramStore'
@@ -40,7 +41,7 @@ function PlacedProducts() {
   )
 }
 
-export function PlanogramScene() {
+export function PlanogramScene({ compact = false }: { compact?: boolean }) {
   const planogram = usePlanogramStore((s) => s.activePlanogram)
   const cancel = useInteractionStore((s) => s.cancel)
   const selectPlacement = useUIStore((s) => s.selectPlacement)
@@ -55,10 +56,6 @@ export function PlanogramScene() {
     return ((baysSorted.length - 1) * 3.5) / 2
   }, [baysSorted.length])
 
-  const cameraZ = useMemo(() => {
-    return Math.max(8, baysSorted.length * 3)
-  }, [baysSorted.length])
-
   const maxShelfCount = useMemo(() => {
     if (!planogram) return 4
     return Math.max(...planogram.bays.map((bay) =>
@@ -71,7 +68,7 @@ export function PlanogramScene() {
   if (!planogram) return null
 
   return (
-    <Canvas camera={{ position: [centerX, 2, cameraZ], fov: 50 }}>
+    <Canvas camera={{ fov: verticalFov }} onPointerCancel={cancel}>
       <ambientLight intensity={0.6} />
       <directionalLight position={[5, 10, 5]} intensity={0.8} />
 
@@ -82,7 +79,7 @@ export function PlanogramScene() {
             key={bay.id}
             bayIndex={bay.order}
             shelfCount={bayShelves.length}
-            shelfIds={bayShelves.map((s) => s.id)}
+            showNumber={!compact}
           />
         )
       })}
@@ -90,7 +87,7 @@ export function PlanogramScene() {
       <PlacedProducts />
       <GhostProduct />
       <DragHighlight />
-      <StagingShelf centerX={centerX} y={stagingY} />
+      {!compact && <StagingShelf centerX={centerX} y={stagingY} />}
 
       {/* Invisible click plane to cancel / deselect */}
       <mesh
@@ -104,7 +101,12 @@ export function PlanogramScene() {
         <meshBasicMaterial transparent opacity={0} />
       </mesh>
 
-      <CameraController centerX={centerX} cameraZ={cameraZ} />
+      <CameraController
+        key={planogram.id}
+        centerX={centerX}
+        stagingY={compact ? maxShelfCount + 0.3 : stagingY}
+        compact={compact}
+      />
     </Canvas>
   )
 }

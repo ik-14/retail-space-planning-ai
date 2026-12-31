@@ -4,7 +4,7 @@ import { usePlanogramStore } from '../../store/planogramStore'
 export function Toolbar() {
   const viewMode = useUIStore((s) => s.viewMode)
   const showLabels = useUIStore((s) => s.showLabels)
-  const toggleView = useUIStore((s) => s.toggleView)
+  const setViewMode = useUIStore((s) => s.setViewMode)
   const toggleLabels = useUIStore((s) => s.toggleLabels)
   const editorMode = useUIStore((s) => s.editorMode)
   const panelOpen = useUIStore((s) => s.panelOpen)
@@ -21,7 +21,7 @@ export function Toolbar() {
   const lastShelfId = lastBayShelves[lastBayShelves.length - 1]?.id
 
   return (
-    <div style={styles.toolbar}>
+    <div className="toolbar" style={styles.toolbar}>
       <button style={styles.panelToggle} onClick={togglePanel}>
         {panelOpen ? '◀' : '▶'}
       </button>
@@ -39,7 +39,8 @@ export function Toolbar() {
           ...styles.btn,
           ...(viewMode === '2d' ? styles.btnActive : {}),
         }}
-        onClick={toggleView}
+        aria-pressed={viewMode === '2d'}
+        onClick={() => setViewMode('2d')}
       >
         2D
       </button>
@@ -48,7 +49,8 @@ export function Toolbar() {
           ...styles.btn,
           ...(viewMode === '3d' ? styles.btnActive : {}),
         }}
-        onClick={toggleView}
+        aria-pressed={viewMode === '3d'}
+        onClick={() => setViewMode('3d')}
       >
         3D
       </button>

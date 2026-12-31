@@ -17,9 +17,9 @@ export function EditorScreen() {
       <Notifications />
       <Toolbar />
 
-      <div style={styles.body}>
+      <div className="workspace" style={styles.body}>
         <LeftPanel />
-        <div style={styles.canvas}>
+        <div className="scene" style={styles.canvas}>
           <PlanogramScene />
         </div>
       </div>

@@ -1,0 +1,44 @@
+html:has(.embedded), body:has(.embedded), #root:has(.embedded) {
+  background: transparent;
+}
+.embedded {
+  display: grid;
+  grid-template-rows: 36px minmax(0, 1fr) 44px;
+  height: 100%;
+  color: #686056;
+  font-size: 13px;
+  user-select: none;
+}
+.embedded-scene { min-height: 0; }
+.embedded button {
+  color: inherit;
+  padding: 9px;
+  transition: color 150ms;
+}
+.embed-tools {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 0 10px;
+  font: 12px ui-monospace, monospace;
+}
+.embed-tools button { padding-inline: 6px; }
+.embed-tools > button { justify-self: end; }
+.embed-tools [aria-pressed="true"] {
+  color: #211e17;
+  background: #30291310;
+  border-radius: 4px;
+}
+.locations {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  justify-content: center;
+  font-weight: 500;
+}
+.locations button { border-bottom: 1px solid transparent; }
+.locations [aria-pressed="true"] {
+  color: #9d4427;
+  border-color: currentColor;
+}
+.embedded button:hover { color: #9d4427; }

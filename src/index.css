@@ -41,3 +41,73 @@ input {
   font-family: inherit;
   font-size: inherit;
 }
+
+/* Keep the canvas sized to its parent, including inside a narrow iframe. */
+.workspace, .scene {
+  min-width: 0;
+  min-height: 0;
+}
+.home button:disabled {
+  opacity: .45;
+  cursor: default;
+}
+.editor-panel > div:last-child {
+  overflow-y: auto;
+  max-height: 48%;
+}
+@media (max-width: 760px), (max-height: 500px) {
+  .toolbar {
+    gap: 5px !important;
+    padding: 6px 9px !important;
+    flex-wrap: wrap;
+  }
+  .toolbar > div, .toolbar > span {
+    display: none;
+  }
+  .toolbar > button {
+    min-height: 32px;
+    padding-inline: 6px !important;
+    white-space: nowrap;
+  }
+}
+@media (max-width: 680px) {
+  .home { padding: 22px !important; }
+  .home h1 { font-size: 30px !important; }
+  .home h1 + p { margin-bottom: 26px !important; }
+  .setup {
+    padding: 18px !important;
+    width: 94% !important;
+  }
+  .profiles {
+    flex-direction: column;
+    gap: 6px !important;
+  }
+  .profiles > button { padding: 10px !important; }
+  input, select { font-size: 16px !important; }
+  /* Stack the catalogue below the scene on phones. */
+  .workspace {
+    flex-direction: column-reverse;
+  }
+  .editor-panel {
+    flex-direction: row !important;
+    width: 100% !important;
+    height: clamp(128px, 38%, 340px);
+    border-top: 1px solid var(--panel-border);
+  }
+  .editor-panel > div {
+    flex: 1 !important;
+    min-width: 0;
+    max-height: 100%;
+    overflow-y: auto;
+  }
+  .editor-panel > div:last-child {
+    max-height: 100%;
+    border-top: 0 !important;
+    border-left: 1px solid var(--panel-border);
+  }
+  .workspace select + div { min-height: 86px; }
+}
+@media (max-width: 385px) {
+  .toolbar { gap: 3px !important; padding-inline: 4px !important; }
+  .toolbar > button { padding-inline: 4px !important; }
+}

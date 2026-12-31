@@ -11,6 +11,7 @@ export function HomeScreen() {
   const setEditorMode = useUIStore((s) => s.setEditorMode)
   const { createPlanogram, loadPlanogram, listSavedPlanograms, setPlacements } = usePlanogramStore()
 
+  const [openedAt] = useState(Date.now)
   const [showAIModal, setShowAIModal] = useState(false)
   const [aiName, setAIName] = useState('')
   const [selectedProfile, setSelectedProfile] = useState<StoreProfile>(storeProfiles[0])
@@ -43,7 +44,7 @@ export function HomeScreen() {
   }
 
   const formatTime = (timestamp: number) => {
-    const diff = Date.now() - timestamp
+    const diff = openedAt - timestamp
     const minutes = Math.floor(diff / 60000)
     if (minutes < 60) return `${minutes}m ago`
     const hours = Math.floor(minutes / 60)
@@ -52,7 +53,7 @@ export function HomeScreen() {
   }
 
   return (
-    <div style={styles.container}>
+    <div className="home" style={styles.container}>
       <h1 style={styles.title}>Planogram AI</h1>
       <p style={styles.subtitle}>AI-native 3D planogram editor</p>
 
@@ -86,7 +87,7 @@ export function HomeScreen() {
 
       {showAIModal && (
         <div style={styles.modalOverlay} onClick={() => setShowAIModal(false)}>
-          <div style={styles.modal} onClick={(e) => e.stopPropagation()}>
+          <div className="setup" style={styles.modal} onClick={(e) => e.stopPropagation()}>
             <div style={styles.modalHeader}>
               <h2>Generate Planogram</h2>
               <button style={styles.closeBtn} onClick={() => setShowAIModal(false)}>X</button>
@@ -101,7 +102,7 @@ export function HomeScreen() {
             />
 
             <label style={styles.label}>Select Store Profile</label>
-            <div style={styles.profileRow}>
+            <div className="profiles" style={styles.profileRow}>
               {storeProfiles.map((profile) => (
                 <button
                   key={profile.id}
@@ -142,7 +143,12 @@ export function HomeScreen() {
               </div>
             </div>
 
-            <button style={styles.generateBtn} onClick={handleAIGenerate}>
+            <button
+              style={styles.generateBtn}
+              onClick={handleAIGenerate}
+              disabled={!Number.isInteger(bayCount) || bayCount < 1 || bayCount > 6 ||
+                !Number.isInteger(shelvesPerBay) || shelvesPerBay < 2 || shelvesPerBay > 6}
+            >
               Generate Planogram
             </button>
           </div>

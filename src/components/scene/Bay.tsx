@@ -4,10 +4,10 @@ import { Shelf } from './Shelf'
 interface BayProps {
   bayIndex: number
   shelfCount: number
-  shelfIds: string[]
+  showNumber?: boolean
 }
 
-export function Bay({ bayIndex, shelfCount, shelfIds: _shelfIds }: BayProps) {
+export function Bay({ bayIndex, shelfCount, showNumber = true }: BayProps) {
   const xOffset = bayIndex * 3.5
   const bayHeight = shelfCount * 1.0 + 0.3
 
@@ -29,15 +29,16 @@ export function Bay({ bayIndex, shelfCount, shelfIds: _shelfIds }: BayProps) {
         <Shelf key={i} position={[0, i * 1.0 + 0.3, 0]} />
       ))}
 
-      {/* Bay label */}
-      <Text
-        position={[0, -0.25, 0.3]}
-        fontSize={0.15}
-        color="#6b7280"
-        anchorX="center"
-      >
-        Bay {bayIndex + 1}
-      </Text>
+      {showNumber && (
+        <Text
+          position={[0, -0.25, 0.3]}
+          fontSize={0.15}
+          color="#6b7280"
+          anchorX="center"
+        >
+          Bay {bayIndex + 1}
+        </Text>
+      )}
     </group>
   )
 }

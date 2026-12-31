@@ -1,66 +1,48 @@
+import { useLayoutEffect, useRef, type ComponentRef } from 'react'
+import { PerspectiveCamera } from 'three'
 import { useThree } from '@react-three/fiber'
 import { OrbitControls, OrthographicCamera } from '@react-three/drei'
 import { useUIStore } from '../../store/uiStore'
 import { useInteractionStore } from '../../store/interactionStore'
-import { useEffect, useRef } from 'react'
-import * as THREE from 'three'
+import { cameraFrame } from '../../logic/cameraFrame'
 
 interface CameraControllerProps {
   centerX: number
-  cameraZ?: number
+  stagingY: number
+  compact: boolean
 }
 
-export function CameraController({ centerX }: CameraControllerProps) {
-  const viewMode = useUIStore((s) => s.viewMode)
-  const mode = useInteractionStore((s) => s.mode)
-  const productPointerDown = useInteractionStore((s) => s.productPointerDown)
-  const { size } = useThree()
-  const controlsRef = useRef(null)
+export function CameraController({ centerX, stagingY, compact }: CameraControllerProps) {
+  const is2D = useUIStore((s) => s.viewMode === '2d')
+  const isDragging = useInteractionStore((s) => s.mode.type === 'dragging' || s.productPointerDown)
+  const camera = useThree((s) => s.camera)
+  const { width, height } = useThree((s) => s.size)
+  const controls = useRef<ComponentRef<typeof OrbitControls>>(null)
+  const { midY, zoom, distance } = cameraFrame(width, height, centerX, stagingY)
 
-  const target: [number, number, number] = [centerX, 1.5, 0]
-  const isDragging = mode.type === 'dragging' || productPointerDown
-
-  useEffect(() => {
-    if (controlsRef.current) {
-      (controlsRef.current as any).target.set(...target)
-      ;(controlsRef.current as any).update()
+  // Canvas owns the 3D camera. Only the flat view temporarily replaces it.
+  // Reframe on a layout or camera change, leaving manual pan and zoom alone.
+  useLayoutEffect(() => {
+    if (!width || !height) return
+    if (camera instanceof PerspectiveCamera) {
+      if (compact) camera.position.set(centerX + distance * 0.24, midY + distance * 0.17, distance)
+      else camera.position.set(centerX, midY + 0.55, distance)
+    } else {
+      camera.position.set(centerX, midY, 10)
     }
-  }, [centerX])
-
-  if (viewMode === '2d') {
-    const frustumSize = 6
-    const aspect = size.width / size.height
-    return (
-      <>
-        <OrthographicCamera
-          makeDefault
-          position={[centerX, 1.5, 10]}
-          zoom={80}
-          left={-frustumSize * aspect}
-          right={frustumSize * aspect}
-          top={frustumSize}
-          bottom={-frustumSize}
-          near={0.1}
-          far={100}
-        />
-        <OrbitControls
-          ref={controlsRef}
-          target={new THREE.Vector3(...target)}
-          enableRotate={false}
-          enableZoom={!isDragging}
-          enablePan={!isDragging}
-        />
-      </>
-    )
-  }
+    camera.lookAt(centerX, midY, 0)
+    camera.updateProjectionMatrix()
+    controls.current?.target.set(centerX, midY, 0)
+    controls.current?.update()
+  }, [camera, width, height, centerX, midY, distance, compact])
 
   return (
     <>
-      <perspectiveCamera />
+      {is2D && <OrthographicCamera makeDefault zoom={zoom} />}
       <OrbitControls
-        ref={controlsRef}
-        target={new THREE.Vector3(...target)}
+        ref={controls}
         enabled={!isDragging}
+        enableRotate={!is2D}
         minAzimuthAngle={-Math.PI / 3}
         maxAzimuthAngle={Math.PI / 3}
         minPolarAngle={Math.PI / 6}

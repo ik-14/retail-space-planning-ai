@@ -8,7 +8,7 @@ export function LeftPanel() {
   if (!panelOpen) return null
 
   return (
-    <div style={styles.panel}>
+    <div className="editor-panel" style={styles.panel}>
       <CatalogPanel />
       <PropertiesPanel />
     </div>

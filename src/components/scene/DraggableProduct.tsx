@@ -1,5 +1,5 @@
-import { useRef, useState } from 'react'
-import { useThree } from '@react-three/fiber'
+import { useRef } from 'react'
+import type { ThreeEvent } from '@react-three/fiber'
 import * as THREE from 'three'
 import { useInteractionStore } from '../../store/interactionStore'
 import { usePlanogramStore } from '../../store/planogramStore'
@@ -19,9 +19,7 @@ const dragPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0)
 const DRAG_THRESHOLD = 0.05
 
 export function DraggableProduct({ placement, worldPosition }: DraggableProductProps) {
-  const { raycaster, camera } = useThree()
   const meshRef = useRef<THREE.Mesh>(null)
-  const [dragActive, setDragActive] = useState(false)
   const downPosRef = useRef<THREE.Vector3 | null>(null)
   const hasDraggedRef = useRef(false)
 
@@ -47,43 +45,24 @@ export function DraggableProduct({ placement, worldPosition }: DraggableProductP
   const isDragging = mode.type === 'dragging' && mode.placementId === placement.id
   const isSelected = selectedPlacementId === placement.id
 
-  const getRayPlaneIntersect = (event: THREE.Event & { ray?: THREE.Ray; pointer?: THREE.Vector2 }): THREE.Vector3 | null => {
-    let ray: THREE.Ray
-    if (event.ray) {
-      ray = event.ray
-    } else {
-      const pointer = (event as any).pointer
-      if (pointer) {
-        raycaster.setFromCamera(pointer, camera)
-        ray = raycaster.ray
-      } else {
-        return null
-      }
-    }
-    const result = new THREE.Vector3()
-    ray.intersectPlane(dragPlane, result)
-    return result
-  }
-
-  const handlePointerDown = (e: any) => {
+  const handlePointerDown = (e: ThreeEvent<PointerEvent>) => {
     e.stopPropagation()
     if (mode.type === 'placing') return
 
-    const point = getRayPlaneIntersect(e)
+    const point = e.ray.intersectPlane(dragPlane, new THREE.Vector3())
     if (!point) return
 
     downPosRef.current = point.clone()
     hasDraggedRef.current = false
-    setDragActive(true)
     setProductPointerDown(true)
-    ;(e.target as any)?.setPointerCapture?.(e.pointerId)
+    ;(e.target as Element)?.setPointerCapture?.(e.pointerId)
   }
 
-  const handlePointerMove = (e: any) => {
-    if (!dragActive || !downPosRef.current) return
+  const handlePointerMove = (e: ThreeEvent<PointerEvent>) => {
+    if (!downPosRef.current || !useInteractionStore.getState().productPointerDown) return
     e.stopPropagation()
 
-    const point = getRayPlaneIntersect(e)
+    const point = e.ray.intersectPlane(dragPlane, new THREE.Vector3())
     if (!point) return
 
     const dist = point.distanceTo(downPosRef.current)
@@ -101,12 +80,11 @@ export function DraggableProduct({ placement, worldPosition }: DraggableProductP
     setHoveredSlot(nearestSlot)
   }
 
-  const handlePointerUp = (e: any) => {
-    if (!dragActive) return
+  const handlePointerUp = (e: ThreeEvent<PointerEvent>) => {
+    if (!downPosRef.current) return
     e.stopPropagation()
-    ;(e.target as any)?.releasePointerCapture?.(e.pointerId)
+    ;(e.target as Element)?.releasePointerCapture?.(e.pointerId)
 
-    setDragActive(false)
     setProductPointerDown(false)
 
     if (!hasDraggedRef.current) {
@@ -155,6 +133,8 @@ export function DraggableProduct({ placement, worldPosition }: DraggableProductP
       {/* Invisible hit area for drag events */}
       <mesh
         ref={meshRef}
+        position={[(placement.facings - 1) * 0.35 / 2, 0, 0]}
+        onClick={(e) => e.stopPropagation()}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}

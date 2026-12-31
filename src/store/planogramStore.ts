@@ -7,6 +7,33 @@ function generateId(): string {
   return Math.random().toString(36).substring(2, 10)
 }
 
+export function makePlanogram(name: string, bayCount: number, shelvesPerBay: number): Planogram {
+  const id = generateId()
+  const bays: Bay[] = Array.from({ length: bayCount }, (_, i) => ({
+    id: generateId(),
+    order: i,
+  }))
+
+  const shelves: Shelf[] = bays.flatMap((bay) =>
+    Array.from({ length: shelvesPerBay }, (_, i) => ({
+      id: generateId(),
+      bayId: bay.id,
+      order: i,
+      slots: SLOTS_PER_SHELF,
+    }))
+  )
+
+  return {
+    id,
+    name,
+    bays,
+    shelves,
+    placements: [],
+    createdAt: Date.now(),
+    updatedAt: Date.now(),
+  }
+}
+
 interface PlanogramState {
   activePlanogram: Planogram | null
 
@@ -31,31 +58,7 @@ export const usePlanogramStore = create<PlanogramState>((set, get) => ({
   activePlanogram: null,
 
   createPlanogram: (name, bayCount, shelvesPerBay) => {
-    const id = generateId()
-    const bays: Bay[] = Array.from({ length: bayCount }, (_, i) => ({
-      id: generateId(),
-      order: i,
-    }))
-
-    const shelves: Shelf[] = bays.flatMap((bay) =>
-      Array.from({ length: shelvesPerBay }, (_, i) => ({
-        id: generateId(),
-        bayId: bay.id,
-        order: i,
-        slots: SLOTS_PER_SHELF,
-      }))
-    )
-
-    const planogram: Planogram = {
-      id,
-      name,
-      bays,
-      shelves,
-      placements: [],
-      createdAt: Date.now(),
-      updatedAt: Date.now(),
-    }
-
+    const planogram = makePlanogram(name, bayCount, shelvesPerBay)
     set({ activePlanogram: planogram })
     get().savePlanogram()
   },

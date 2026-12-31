@@ -9,7 +9,7 @@ interface UIState {
   activeScreen: 'home' | 'editor'
   editorMode: 'manual' | 'ai'
 
-  toggleView: () => void
+  setViewMode: (viewMode: UIState['viewMode']) => void
   toggleLabels: () => void
   toggleImages: () => void
   togglePanel: () => void
@@ -27,7 +27,7 @@ export const useUIStore = create<UIState>((set) => ({
   activeScreen: 'home',
   editorMode: 'manual',
 
-  toggleView: () => set((s) => ({ viewMode: s.viewMode === '2d' ? '3d' : '2d' })),
+  setViewMode: (viewMode) => set({ viewMode }),
   toggleLabels: () => set((s) => ({ showLabels: !s.showLabels })),
   toggleImages: () => set((s) => ({ showImages: !s.showImages })),
   togglePanel: () => set((s) => ({ panelOpen: !s.panelOpen })),
