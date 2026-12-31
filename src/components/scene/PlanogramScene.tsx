@@ -6,6 +6,7 @@ import { useUIStore } from '../../store/uiStore'
 import { useInteractionStore } from '../../store/interactionStore'
 import { Bay } from './Bay'
 import { DraggableProduct } from './DraggableProduct'
+import { ProductTooltip } from './ProductTooltip'
 import { GhostProduct } from './GhostProduct'
 import { StagingShelf } from './StagingShelf'
 import { CameraController } from './CameraController'
@@ -68,45 +69,47 @@ export function PlanogramScene({ compact = false }: { compact?: boolean }) {
   if (!planogram) return null
 
   return (
-    <Canvas camera={{ fov: verticalFov }} onPointerCancel={cancel}>
-      <ambientLight intensity={0.6} />
-      <directionalLight position={[5, 10, 5]} intensity={0.8} />
+    <>
+      <Canvas camera={{ fov: verticalFov }} onPointerCancel={cancel}>
+        <hemisphereLight args={['#ffffff', '#e2d9c9', 1.45]} />
+        <directionalLight position={[4, 8, 6]} intensity={1.6} />
 
-      {baysSorted.map((bay) => {
-        const bayShelves = planogram.shelves.filter((s) => s.bayId === bay.id)
-        return (
-          <Bay
-            key={bay.id}
-            bayIndex={bay.order}
-            shelfCount={bayShelves.length}
-            showNumber={!compact}
-          />
-        )
-      })}
+        {baysSorted.map((bay) => {
+          const bayShelves = planogram.shelves.filter((s) => s.bayId === bay.id)
+          return (
+            <Bay
+              key={bay.id}
+              bayIndex={bay.order}
+              shelfCount={bayShelves.length}
+            />
+          )
+        })}
 
-      <PlacedProducts />
-      <GhostProduct />
-      <DragHighlight />
-      {!compact && <StagingShelf centerX={centerX} y={stagingY} />}
+        <PlacedProducts />
+        <GhostProduct />
+        <DragHighlight />
+        <StagingShelf centerX={centerX} y={stagingY} />
 
-      {/* Invisible click plane to cancel / deselect */}
-      <mesh
-        position={[centerX, 2, -0.5]}
-        onClick={() => {
-          cancel()
-          selectPlacement(null)
-        }}
-      >
-        <planeGeometry args={[50, 30]} />
-        <meshBasicMaterial transparent opacity={0} />
-      </mesh>
+        {/* Invisible click plane to cancel / deselect */}
+        <mesh
+          position={[centerX, 2, -0.5]}
+          onClick={() => {
+            cancel()
+            selectPlacement(null)
+          }}
+        >
+          <planeGeometry args={[50, 30]} />
+          <meshBasicMaterial transparent opacity={0} />
+        </mesh>
 
-      <CameraController
-        key={planogram.id}
-        centerX={centerX}
-        stagingY={compact ? maxShelfCount + 0.3 : stagingY}
-        compact={compact}
-      />
-    </Canvas>
+        <CameraController
+          key={planogram.id}
+          centerX={centerX}
+          stagingY={stagingY}
+          compact={compact}
+        />
+      </Canvas>
+      <ProductTooltip />
+    </>
   )
 }

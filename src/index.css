@@ -105,9 +105,39 @@ input {
     border-top: 0 !important;
     border-left: 1px solid var(--panel-border);
   }
-  .workspace select + div { min-height: 86px; }
+  .editor-panel .catalog { padding-top: 6px; overflow-y: hidden; }
+  .catalog-heading { display: none; }
+  .catalog input, .catalog select {
+    min-width: 0;
+    margin: 0 6px 4px !important;
+    padding: 4px 5px !important;
+  }
+  .catalog-list { min-height: 0; padding: 0 5px 4px !important; }
+  .catalog-list button { padding: 5px 2px !important; }
 }
 @media (max-width: 385px) {
   .toolbar { gap: 3px !important; padding-inline: 4px !important; }
   .toolbar > button { padding-inline: 4px !important; }
 }
+
+.product-icon {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  flex-shrink: 0;
+  filter: drop-shadow(0 1px 1px #36270e26);
+}
+.product-icon img {
+  display: block;
+  max-width: 22px;
+  max-height: 31px;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px #3029130d;
+}
+.product-icon :is(.bottle, .pump, .soap) {
+  clip-path: polygon(30% 0, 70% 0, 70% 14%, 97% 25%, 100% 100%, 0 100%, 3% 25%, 30% 14%);
+}
+.product-icon :is(.can, .spray, .stick) { border-radius: 20% / 8%; }
+.product-icon :is(.bowl, .tub) { border-radius: 3px 3px 25% 25%; }
+.product-icon .tube { clip-path: polygon(0 0, 100% 0, 85% 100%, 15% 100%); }
+.product-icon .bag { clip-path: polygon(0 0, 100% 0, 91% 16%, 100% 78%, 95% 90%, 100% 100%, 0 100%, 5% 90%, 0 72%, 9% 16%); }

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useRef } from 'react'
 import type { ThreeEvent } from '@react-three/fiber'
 import * as THREE from 'three'
 import { useInteractionStore } from '../../store/interactionStore'
@@ -7,6 +7,7 @@ import { useCatalogStore } from '../../store/catalogStore'
 import { useNotificationStore } from '../../store/notificationStore'
 import { useUIStore } from '../../store/uiStore'
 import { findPlacementPosition } from '../../logic/gridSnap'
+import { ProductTarget } from './ProductTooltip'
 import { ProductBox } from './ProductBox'
 import type { Product } from '../../types'
 
@@ -19,12 +20,11 @@ const dragPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0)
 const DRAG_THRESHOLD = 0.05
 
 export function DraggableStagingProduct({ product, position }: DraggableStagingProductProps) {
-  const meshRef = useRef<THREE.Mesh>(null)
-  const [isDragging, setIsDragging] = useState(false)
   const downPosRef = useRef<THREE.Vector3 | null>(null)
   const hasDraggedRef = useRef(false)
 
   const mode = useInteractionStore((s) => s.mode)
+  const isDragging = mode.type === 'placing' && mode.productId === product.id
   const startPlacing = useInteractionStore((s) => s.startPlacing)
   const cancel = useInteractionStore((s) => s.cancel)
   const setGhostPosition = useInteractionStore((s) => s.setGhostPosition)
@@ -62,7 +62,6 @@ export function DraggableStagingProduct({ product, position }: DraggableStagingP
     if (!hasDraggedRef.current) {
       if (dist < DRAG_THRESHOLD) return
       hasDraggedRef.current = true
-      setIsDragging(true)
       startPlacing(product.id)
     }
 
@@ -90,7 +89,6 @@ export function DraggableStagingProduct({ product, position }: DraggableStagingP
     }
 
     downPosRef.current = null
-    setIsDragging(false)
 
     if (!planogram) {
       cancel()
@@ -127,15 +125,12 @@ export function DraggableStagingProduct({ product, position }: DraggableStagingP
 
   return (
     <group position={position}>
-      <mesh
-        ref={meshRef}
+      <ProductTarget
+        product={product}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
-      >
-        <boxGeometry args={[0.33, 0.5, 0.3]} />
-        <meshBasicMaterial transparent opacity={0} />
-      </mesh>
+      />
       <ProductBox
         product={product}
         position={[0, 0, 0]}

@@ -26,11 +26,11 @@ export function StagingShelf({ centerX, y }: StagingShelfProps) {
 
       <Text
         position={[0, -0.2, 0.3]}
-        fontSize={0.12}
-        color="#9ca3af"
+        fontSize={0.15}
+        color="#64615b"
         anchorX="center"
       >
-        Staging — drag to a shelf
+        Staging · drag to a shelf
       </Text>
 
       {stagingProducts.map((product, i) => {
@@ -40,7 +40,7 @@ export function StagingShelf({ centerX, y }: StagingShelfProps) {
           <DraggableStagingProduct
             key={product.id}
             product={product}
-            position={[x, 0.3, 0]}
+            position={[x, 0.28, 0]}
           />
         )
       })}

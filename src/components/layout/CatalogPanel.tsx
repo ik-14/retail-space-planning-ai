@@ -1,3 +1,4 @@
+import { ProductIcon } from './ProductIcon'
 import { useCatalogStore } from '../../store/catalogStore'
 import { CATEGORIES, type Category } from '../../types'
 
@@ -22,12 +23,13 @@ export function CatalogPanel() {
   }
 
   return (
-    <div style={styles.container}>
-      <div style={styles.header}>Products</div>
+    <div className="catalog" style={styles.container}>
+      <div className="catalog-heading" style={styles.header}>Products</div>
 
       <input
         style={styles.search}
         type="text"
+        aria-label="Search products"
         placeholder="Search products..."
         value={searchQuery}
         onChange={(e) => setSearchQuery(e.target.value)}
@@ -35,6 +37,7 @@ export function CatalogPanel() {
 
       <select
         style={styles.select}
+        aria-label="Product category"
         value={categoryFilter ?? ''}
         onChange={(e) => setCategoryFilter((e.target.value || null) as Category | null)}
       >
@@ -44,27 +47,20 @@ export function CatalogPanel() {
         ))}
       </select>
 
-      <div style={styles.list}>
+      <div className="catalog-list" style={styles.list}>
         {filteredProducts.map((product) => {
           const isStaged = stagingProductIds.includes(product.id)
           return (
             <button
               key={product.id}
+              title={isStaged ? product.name + ' is on the staging shelf' : 'Stage ' + product.name}
               style={{
                 ...styles.item,
                 ...(isStaged ? styles.itemStaged : {}),
               }}
               onClick={() => addToStaging(product.id)}
             >
-              <div
-                style={{
-                  ...styles.swatch,
-                  background: product.color,
-                  border: product.color === '#FFFFFF' || product.color === '#FFFAF0' || product.color === '#FFF8DC'
-                    ? '1px solid #d1d5db'
-                    : 'none',
-                }}
-              />
+              <ProductIcon product={product} />
               <div style={styles.itemText}>
                 <div style={styles.itemName}>{product.name}</div>
                 <div style={styles.itemCategory}>{categoryLabels[product.category]}</div>
@@ -128,12 +124,6 @@ const styles: Record<string, React.CSSProperties> = {
   },
   itemStaged: {
     background: 'var(--selected)',
-  },
-  swatch: {
-    width: 20,
-    height: 20,
-    borderRadius: 4,
-    flexShrink: 0,
   },
   itemText: {
     flex: 1,

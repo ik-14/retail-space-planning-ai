@@ -7,6 +7,7 @@ import { useNotificationStore } from '../../store/notificationStore'
 import { useUIStore } from '../../store/uiStore'
 import { useCatalogStore } from '../../store/catalogStore'
 import { findPlacementPosition } from '../../logic/gridSnap'
+import { ProductTarget } from './ProductTooltip'
 import { ProductBox } from './ProductBox'
 import type { Placement } from '../../types'
 
@@ -19,7 +20,6 @@ const dragPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0)
 const DRAG_THRESHOLD = 0.05
 
 export function DraggableProduct({ placement, worldPosition }: DraggableProductProps) {
-  const meshRef = useRef<THREE.Mesh>(null)
   const downPosRef = useRef<THREE.Vector3 | null>(null)
   const hasDraggedRef = useRef(false)
 
@@ -125,23 +125,15 @@ export function DraggableProduct({ placement, worldPosition }: DraggableProductP
     cancel()
   }
 
-  const boxWidth = placement.facings * 0.35
-  const boxHeight = 0.5
-
   return (
     <group position={worldPosition}>
-      {/* Invisible hit area for drag events */}
-      <mesh
-        ref={meshRef}
-        position={[(placement.facings - 1) * 0.35 / 2, 0, 0]}
-        onClick={(e) => e.stopPropagation()}
+      <ProductTarget
+        product={product}
+        facings={placement.facings}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
-      >
-        <boxGeometry args={[boxWidth, boxHeight, 0.3]} />
-        <meshBasicMaterial transparent opacity={0} />
-      </mesh>
+      />
       <ProductBox
         product={product}
         position={[0, 0, 0]}

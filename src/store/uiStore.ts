@@ -20,7 +20,7 @@ interface UIState {
 
 export const useUIStore = create<UIState>((set) => ({
   viewMode: '3d',
-  showLabels: true,
+  showLabels: false,
   showImages: false,
   panelOpen: true,
   selectedPlacementId: null,
@@ -31,7 +31,10 @@ export const useUIStore = create<UIState>((set) => ({
   toggleLabels: () => set((s) => ({ showLabels: !s.showLabels })),
   toggleImages: () => set((s) => ({ showImages: !s.showImages })),
   togglePanel: () => set((s) => ({ panelOpen: !s.panelOpen })),
-  selectPlacement: (id) => set({ selectedPlacementId: id }),
+  selectPlacement: (id) => set((s) => ({
+    selectedPlacementId: id,
+    panelOpen: id !== null || s.panelOpen,
+  })),
   setScreen: (screen) => set({ activeScreen: screen }),
   setEditorMode: (mode) => set({ editorMode: mode }),
 }))

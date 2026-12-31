@@ -14,11 +14,22 @@ interface CameraControllerProps {
 
 export function CameraController({ centerX, stagingY, compact }: CameraControllerProps) {
   const is2D = useUIStore((s) => s.viewMode === '2d')
-  const isDragging = useInteractionStore((s) => s.mode.type === 'dragging' || s.productPointerDown)
   const camera = useThree((s) => s.camera)
   const { width, height } = useThree((s) => s.size)
   const controls = useRef<ComponentRef<typeof OrbitControls>>(null)
   const { midY, zoom, distance } = cameraFrame(width, height, centerX, stagingY)
+
+  // OrbitControls listens for native pointer moves on the document. Lock it
+  // on product press, before the first move can reach it between renders.
+  useLayoutEffect(() => {
+    const orbit = controls.current
+    if (!orbit) return
+    const sync = ({ mode, productPointerDown }: ReturnType<typeof useInteractionStore.getState>) => {
+      orbit.enabled = !productPointerDown && mode.type === 'idle'
+    }
+    sync(useInteractionStore.getState())
+    return useInteractionStore.subscribe(sync)
+  }, [camera])
 
   // Canvas owns the 3D camera. Only the flat view temporarily replaces it.
   // Reframe on a layout or camera change, leaving manual pan and zoom alone.
@@ -41,7 +52,6 @@ export function CameraController({ centerX, stagingY, compact }: CameraControlle
       {is2D && <OrthographicCamera makeDefault zoom={zoom} />}
       <OrbitControls
         ref={controls}
-        enabled={!isDragging}
         enableRotate={!is2D}
         minAzimuthAngle={-Math.PI / 3}
         maxAzimuthAngle={Math.PI / 3}

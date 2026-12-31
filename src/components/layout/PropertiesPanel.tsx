@@ -1,3 +1,4 @@
+import { ProductIcon } from './ProductIcon'
 import { useUIStore } from '../../store/uiStore'
 import { usePlanogramStore } from '../../store/planogramStore'
 import { useCatalogStore } from '../../store/catalogStore'
@@ -30,12 +31,16 @@ export function PropertiesPanel() {
     ? planogram.bays.find((b) => b.id === shelf.bayId)
     : null
 
+  const canGrow = placement && shelf && placement.position + placement.facings < shelf.slots &&
+    !planogram.placements.some((item) => item.shelfId === placement.shelfId &&
+      item.position === placement.position + placement.facings)
+
   if (!placement || !product) {
     return (
       <div style={styles.container}>
         <div style={styles.header}>Properties</div>
         <div style={styles.empty}>
-          <p style={styles.emptyText}>Click a product in the 3D scene to view its properties</p>
+          <p style={styles.emptyText}>Select a product to adjust its facings or remove it.</p>
         </div>
 
         <div style={styles.header}>Bays</div>
@@ -72,7 +77,7 @@ export function PropertiesPanel() {
 
       <div style={styles.section}>
         <div style={styles.productRow}>
-          <div style={{ ...styles.swatch, background: product.color }} />
+          <ProductIcon product={product} />
           <div>
             <div style={styles.productName}>{product.name}</div>
             <div style={styles.productMeta}>
@@ -97,6 +102,7 @@ export function PropertiesPanel() {
           <span style={styles.facingValue}>{placement.facings}</span>
           <button
             style={styles.facingBtn}
+            disabled={!canGrow}
             onClick={() => updatePlacement(placement.id, { facings: placement.facings + 1 })}
           >+</button>
         </div>
@@ -158,12 +164,6 @@ const styles: Record<string, React.CSSProperties> = {
     display: 'flex',
     alignItems: 'center',
     gap: 10,
-  },
-  swatch: {
-    width: 24,
-    height: 24,
-    borderRadius: 4,
-    flexShrink: 0,
   },
   productName: {
     fontSize: 14,

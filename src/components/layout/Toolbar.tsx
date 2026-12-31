@@ -22,8 +22,18 @@ export function Toolbar() {
 
   return (
     <div className="toolbar" style={styles.toolbar}>
-      <button style={styles.panelToggle} onClick={togglePanel}>
-        {panelOpen ? '◀' : '▶'}
+      <button
+        className="catalog-toggle"
+        aria-expanded={panelOpen}
+        title="Show or hide the product catalogue and properties"
+        style={styles.panelToggle}
+        onClick={togglePanel}
+      >
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
+          <rect x="1.5" y="2" width="13" height="12" rx="2" />
+          <path d="M6 2v12" />
+        </svg>
+        Products
       </button>
 
       <span style={styles.title}>Planogram AI</span>
@@ -62,9 +72,10 @@ export function Toolbar() {
           ...styles.btn,
           ...(showLabels ? styles.btnActive : {}),
         }}
+        aria-pressed={showLabels}
         onClick={toggleLabels}
       >
-        Aa Labels
+        Labels
       </button>
 
       <div style={styles.divider} />

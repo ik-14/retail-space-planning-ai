@@ -6,7 +6,7 @@ import type { PlanogramSummary, StoreProfile } from '../../types'
 import { generatePlanogram } from '../../logic/generatePlanogram'
 import { products } from '../../data/products'
 
-export function HomeScreen() {
+export function HomeScreen({ resume }: { resume?: () => void }) {
   const setScreen = useUIStore((s) => s.setScreen)
   const setEditorMode = useUIStore((s) => s.setEditorMode)
   const { createPlanogram, loadPlanogram, listSavedPlanograms, setPlacements } = usePlanogramStore()
@@ -32,6 +32,7 @@ export function HomeScreen() {
     if (planogram) {
       const placements = generatePlanogram(selectedProfile, products, planogram.shelves)
       setPlacements(placements)
+      usePlanogramStore.getState().savePlanogram()
     }
     setEditorMode('ai')
     setScreen('editor')
@@ -54,6 +55,7 @@ export function HomeScreen() {
 
   return (
     <div className="home" style={styles.container}>
+      {resume && <button className="resume" onClick={resume}>← Back to editor</button>}
       <h1 style={styles.title}>Planogram AI</h1>
       <p style={styles.subtitle}>AI-native 3D planogram editor</p>
 
